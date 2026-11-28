@@ -1,0 +1,15 @@
+const nav=document.querySelector('.main-nav');document.querySelector('.nav-toggle').onclick=()=>nav.classList.toggle('open');document.getElementById('year').textContent=new Date().getFullYear();let active=0;const tabs=document.getElementById('serviceTabs'),list=document.getElementById('serviceList'),search=document.getElementById('serviceSearch'),title=document.getElementById('serviceTitle');function renderTabs(){tabs.innerHTML=serviceCategories.map((c,i)=>`<button class="${i===active?'active':''}" data-i="${i}"><span>${String(i+1).padStart(2,'0')}</span>${c.name}</button>`).join('')}function renderList(){const c=serviceCategories[active],q=search.value.toLowerCase();title.textContent=c.name;list.innerHTML=c.services.filter(x=>x.toLowerCase().includes(q)).map((x,i)=>`<span style="--delay:${Math.min(i*50,450)}ms">${x}</span>`).join('')}renderTabs();renderList();tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;active=+b.dataset.i;search.value='';renderTabs();renderList()};search.oninput=renderList;document.getElementById('formService').insertAdjacentHTML('beforeend',serviceCategories.map(c=>`<option>${c.name}</option>`).join(''));document.getElementById('contactForm').onsubmit=e=>{e.preventDefault();document.getElementById('formMessage').textContent='Demo submitted. Connect this form to your backend before publishing.'};
+const videos=[...document.querySelectorAll('.hero-video')];let vi=0;function show(i){videos.forEach((v,n)=>v.classList.toggle('active',n===i));videos[i].playbackRate=.72;videos[i].play().catch(()=>{})}function next(){vi=(vi+1)%videos.length;show(vi)}videos.forEach(v=>{v.addEventListener('ended',next);v.addEventListener('error',()=>v.classList.add('unavailable'))});if(videos.length){show(0);setInterval(next,9000)}
+
+// Active navigation state and polished mobile menu
+const menuButton=document.querySelector('.nav-toggle');
+menuButton.addEventListener('click',()=>menuButton.classList.toggle('open'));
+document.querySelectorAll('.main-nav a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuButton.classList.remove('open')}));
+const navSections=[...document.querySelectorAll('main section[id]')];
+const navLinks=[...document.querySelectorAll('.main-nav a[href^="#"]')];
+const sectionSpy=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(link=>link.classList.toggle('current',link.getAttribute('href')===`#${entry.target.id}`));}}),{rootMargin:'-35% 0px -55%',threshold:0});
+navSections.forEach(section=>sectionSpy.observe(section));
+
+// Mobile viewport polish: close navigation after resizing to desktop and pause hidden hero videos.
+addEventListener('resize',()=>{if(innerWidth>900){nav.classList.remove('open');document.querySelector('.nav-toggle')?.classList.remove('open')}});
+document.addEventListener('visibilitychange',()=>{document.querySelectorAll('.hero-video').forEach(v=>document.hidden?v.pause():v.classList.contains('active')&&v.play().catch(()=>{}))});
